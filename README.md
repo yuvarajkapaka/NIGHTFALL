@@ -5,11 +5,6 @@ Noir village at midnight: cinematic transitions, tactile interactions, atmospher
 
 > Create a room → share the 4-letter code → 5–12 friends join from their phones → the night falls.
 
-<!-- Screenshots: add captures to docs/screenshots/ and they'll render here. -->
-| Landing | Role reveal | Night | Voting | Game over |
-|---|---|---|---|---|
-| ![Landing](docs/screenshots/landing.png) | ![Role reveal](docs/screenshots/role-reveal.png) | ![Night](docs/screenshots/night.png) | ![Voting](docs/screenshots/voting.png) | ![Game over](docs/screenshots/game-over.png) |
-
 ---
 
 ## Features
