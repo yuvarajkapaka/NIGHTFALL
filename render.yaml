@@ -1,0 +1,19 @@
+# Render Blueprint: one web service serves the API, WebSockets and the built client.
+services:
+  - type: web
+    name: nightfall
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Set to "true" to hide dev-mode bots (?dev=1) in production.
+      - key: DISABLE_DEV
+        value: "false"
+      # Render terminates TLS at a proxy; read the real client IP for rate limits.
+      - key: TRUST_PROXY
+        value: "true"
