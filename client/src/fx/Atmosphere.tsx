@@ -129,15 +129,14 @@ function Moon({ visible, reduced }: { visible: boolean; reduced: boolean }) {
   return (
     <motion.div
       id="sky-moon"
-      className="absolute"
-      style={{ top: '7%', left: '68%' }}
+      className="absolute left-[33%] top-[1.25%] sm:left-[80%] sm:top-[9%]"
       initial={false}
       animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : 140 }}
       transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
     >
-      <motion.div animate={reduced ? undefined : { x: [0, -60, 0], y: [0, 14, 0] }} transition={{ repeat: Infinity, duration: 180, ease: 'easeInOut' }}>
-        <div className="absolute -inset-16 rounded-full" style={{ background: 'radial-gradient(circle, rgb(233 216 166 / 0.28), transparent 65%)' }} />
-        <svg width="78" height="78" viewBox="0 0 100 100" className="relative" aria-hidden>
+      <motion.div animate={reduced ? undefined : { x: [0, 16, 0], y: [0, 10, 0] }} transition={{ repeat: Infinity, duration: 180, ease: 'easeInOut' }}>
+        <div className="absolute -inset-10 rounded-full sm:-inset-16" style={{ background: 'radial-gradient(circle, rgb(233 216 166 / 0.28), transparent 65%)' }} />
+        <svg viewBox="0 0 100 100" className="relative h-10 w-10 sm:h-[78px] sm:w-[78px]" aria-hidden>
           <defs>
             <radialGradient id="moonFace" cx="40%" cy="35%" r="70%">
               <stop offset="0%" stopColor="#fffbea" />

@@ -27,9 +27,12 @@ export function RoleReveal({ view }: { view: PlayerView }) {
   const partners = view.players.filter((p) => p.id !== view.me.id && p.role === 'MAFIA');
   const readyCount = view.players.filter((p) => p.ready).length;
   const vp = useViewport();
-  // Fit both axes: 62% of the width on phones, and short enough that the 5:7 card
-  // plus the header and button still fit in landscape. Never below a readable 140px.
-  const cardWidth = Math.round(Math.max(140, Math.min(250, vp.width * 0.62, (vp.height - 300) / 1.5)));
+  // Fit both axes: ~56% of the width on phones (leaving the timer its own corner),
+  // and short enough that the 5:7 card, header and button fit in landscape.
+  // Never below a readable 140px.
+  const cardWidth = Math.round(Math.max(140, Math.min(250, vp.width * 0.56, (vp.height - 300) / 1.5)));
+  // The stage is wider than the card for the glow, but never wider than the screen.
+  const stageWidth = Math.min(cardWidth * 1.6, vp.width - 24);
 
   // Partners light up one by one, each with a soft chime.
   useEffect(() => {
@@ -64,18 +67,18 @@ export function RoleReveal({ view }: { view: PlayerView }) {
             variant={revealedOnce ? 'role' : 'primary'}
             color={info.color}
           >
-            {me?.ready ? `Waiting for others (${readyCount}/${view.players.length})` : revealedOnce ? 'I’m ready' : 'Reveal your card first'}
+            {me?.ready ? `Waiting for others (${readyCount}/${view.players.length})` : revealedOnce ? 'I’m ready' : 'Tap the card first'}
           </Button>
         </div>
       }
     >
       <div className="relative flex w-full flex-col items-center">
         <div className="absolute right-0 top-0 z-10 sm:right-6">
-          <CountdownRing endsAt={view.phaseEndsAt} total={phaseTotalSeconds(view)} size={56} />
+          <CountdownRing endsAt={view.phaseEndsAt} total={phaseTotalSeconds(view)} size={vp.width < 400 ? 48 : 56} />
         </div>
 
         {/* Card stage */}
-        <div className="relative grid place-items-center" style={{ perspective: 1200, width: cardWidth * 1.6, height: cardWidth * 1.5 }}>
+        <div className="relative grid place-items-center" style={{ perspective: 1200, width: stageWidth, height: cardWidth * 1.5 }}>
           <ParticleBurst ref={particles} className="z-20" />
           {/* glow burst */}
           <AnimatePresence>

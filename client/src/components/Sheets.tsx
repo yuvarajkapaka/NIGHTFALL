@@ -62,6 +62,7 @@ export function HowToPlaySheet({ open, onClose }: { open: boolean; onClose: () =
         <li><b className="text-villager">1. Night.</b> Everyone closes their eyes (phones down). The Mafia choose a victim, the Doctor protects someone, the Detective investigates.</li>
         <li><b className="text-dusk-1">2. Day.</b> The village learns who died. Discuss, accuse, defend, then vote. Most votes is eliminated; a tie spares everyone.</li>
         <li><b className="text-mafia">3. Win.</b> The village wins when every Mafia is gone. The Mafia win when they equal or outnumber the rest.</li>
+        <li><b className="text-jester">4. The Jester.</b> Not Mafia, but plays like one. If the village votes the Jester out, the Jester alone wins and the game ends. Killed at night, the Jester just loses.</li>
       </ol>
       <p className="mb-3 text-xs uppercase tracking-[0.25em] text-ink/50">The roles</p>
       <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3">

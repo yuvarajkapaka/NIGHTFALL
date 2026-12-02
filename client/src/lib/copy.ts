@@ -31,6 +31,8 @@ export function instructionFor(v: PlayerView): Instruction {
           return v.night?.myTargetId
             ? { title: 'Investigation complete', text: 'Remember what you learned. Keep it subtle tomorrow.' }
             : { title: 'Investigate', text: 'Pick a player, then confirm to learn if they are Mafia.' };
+        case 'JESTER':
+          return { title: 'Sleep, fool', text: 'Rest up. Tomorrow you play the villain.' };
         default:
           return { title: 'The village sleeps', text: 'Put your phone down and close your eyes…' };
       }
@@ -39,11 +41,15 @@ export function instructionFor(v: PlayerView): Instruction {
     case 'DISCUSSION':
       return ghost
         ? { title: 'Ghosts can’t speak to the living', text: 'Watch, and whisper with the other ghosts.' }
-        : { title: 'Discuss', text: 'Who is lying? Tap “Ready to vote” when you’ve heard enough.' };
+        : me.role === 'JESTER'
+          ? { title: 'Act like the Mafia', text: 'Look guilty, but not too obvious. Get them to vote you out and you win.' }
+          : { title: 'Discuss', text: 'Who is lying? Tap “Ready to vote” when you’ve heard enough.' };
     case 'VOTING':
       return ghost
         ? { title: 'The living vote', text: 'Watch the accusations fly.' }
-        : { title: 'Vote', text: 'Tap a player to vote them out, or skip. You can change your vote.' };
+        : me.role === 'JESTER'
+          ? { title: 'Vote', text: 'You want the votes on you. Steer them your way, but don’t give it away.' }
+          : { title: 'Vote', text: 'Tap a player to vote them out, or skip. You can change your vote.' };
     case 'VOTE_RESULTS':
       return { title: 'The verdict', text: 'The village has decided…' };
     case 'GAME_OVER':

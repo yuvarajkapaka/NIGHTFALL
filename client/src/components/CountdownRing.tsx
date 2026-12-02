@@ -83,8 +83,8 @@ export function CountdownRing({ endsAt, total, size = 132, heartbeat = false, la
         />
       </svg>
       <div className="relative flex flex-col items-center leading-none">
-        <span className="font-display font-extrabold tabular text-ink" style={{ fontSize: size * 0.34, textShadow: `0 0 18px ${color}` }}>
-          {secs}
+        <span className="font-display font-extrabold tabular text-ink" style={{ fontSize: size * (secs >= 60 ? 0.28 : 0.34), textShadow: `0 0 18px ${color}` }}>
+          {secs >= 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : secs}
         </span>
         {label && <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/70">{label}</span>}
       </div>

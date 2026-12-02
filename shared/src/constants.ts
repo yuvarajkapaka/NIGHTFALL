@@ -64,8 +64,8 @@ export const ROLE_INFO: Record<Role, { name: string; team: 'Mafia' | 'Village' |
     name: 'Jester',
     team: 'Neutral',
     color: '#9D4EDD',
-    goal: 'Get yourself voted out during the day.',
-    power: 'You win alone if the village eliminates you.',
+    goal: 'Trick the village into voting you out.',
+    power: 'You are not Mafia, but act like it. Get voted out by day and you win alone.',
   },
 };
 

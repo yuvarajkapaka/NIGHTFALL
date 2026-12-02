@@ -26,7 +26,7 @@ export function HoldToPeek({ view }: { view: PlayerView }) {
       onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && on()}
       onKeyUp={off}
       onContextMenu={(e) => e.preventDefault()}
-      className="glass flex h-10 min-w-[7.5rem] select-none items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold"
+      className="glass flex h-10 min-w-[5.25rem] touch-none select-none items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold min-[420px]:min-w-[7.5rem]"
       aria-label={peek ? `Your role: ${info.name}` : 'Hold to peek at your role'}
       style={peek ? { color: info.color, borderColor: info.color, boxShadow: `0 0 18px ${info.color}66` } : undefined}
     >
@@ -37,7 +37,10 @@ export function HoldToPeek({ view }: { view: PlayerView }) {
               <RoleIcon role={role} size={15} /> {info.name}
             </>
           ) : (
-            <>👁 Hold to peek</>
+            <>
+              👁 <span className="min-[420px]:hidden">Peek</span>
+              <span className="hidden min-[420px]:inline">Hold to peek</span>
+            </>
           )}
         </motion.span>
       </AnimatePresence>
@@ -50,14 +53,14 @@ function TopBar({ view, onSettings }: { view: PlayerView; onSettings: () => void
   const setPrefs = usePrefs((s) => s.set);
   const round = view.round > 0 && view.phase !== 'GAME_OVER' ? ` · ${view.phase === 'NIGHT' ? 'Night' : 'Day'} ${view.round}` : '';
   return (
-    <header className="relative z-20 flex items-center justify-between gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
-      <div className="flex items-center gap-2">
-        <span className="glass rounded-full px-3 py-1.5 font-display text-sm font-bold tracking-[0.3em]" aria-label={`Room code ${view.roomCode.split('').join(' ')}`}>
+    <header className="relative z-20 flex items-center justify-between gap-1.5 px-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="flex min-w-0 items-center gap-1.5">
+        <span className="glass shrink-0 rounded-full px-2.5 py-1.5 font-display text-sm font-bold tracking-[0.2em] sm:px-3 sm:tracking-[0.3em]" aria-label={`Room code ${view.roomCode.split('').join(' ')}`}>
           {view.roomCode}
         </span>
         {view.me.isSpectator && (
-          <span className="glass flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-[#c8c8f0]">
-            <GhostIcon size={14} /> Ghost
+          <span className="glass flex h-10 items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-[#c8c8f0]" aria-label="You are a ghost">
+            <GhostIcon size={14} /> <span className="hidden min-[420px]:inline">Ghost</span>
           </span>
         )}
       </div>
@@ -65,7 +68,7 @@ function TopBar({ view, onSettings }: { view: PlayerView; onSettings: () => void
         {PHASE_LABEL[view.phase]}
         {round}
       </motion.span>
-      <div className="flex items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-1.5">
         {view.phase !== 'LOBBY' && view.phase !== 'GAME_OVER' && view.phase !== 'ROLE_REVEAL' && <HoldToPeek view={view} />}
         <button onClick={() => setPrefs({ soundOn: !soundOn })} className="glass grid h-10 w-10 place-items-center rounded-full" aria-label={soundOn ? 'Mute sound' : 'Unmute sound'} aria-pressed={!soundOn}>
           <SoundIcon size={18} on={soundOn} />
@@ -106,7 +109,13 @@ export function GameShell({ view, children, footer, banner = true }: { view: Pla
       <TopBar view={view} onSettings={() => setSettings(true)} />
       {banner && <InstructionBanner view={view} />}
       <main className="flex flex-1 flex-col items-center justify-center px-3 py-3">{children}</main>
-      {footer && <footer className="relative z-20 mx-auto w-full max-w-md px-4 pb-24 sm:pb-6">{footer}</footer>}
+      {footer && (
+        <footer className="sticky bottom-0 z-20 mx-auto w-full max-w-md pb-[max(1rem,env(safe-area-inset-bottom))] pl-4 pr-[5.25rem] pt-5 sm:static sm:px-4 sm:pb-6 sm:pt-2">
+          {/* fade so content scrolling underneath stays out of the way */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/50 to-transparent sm:hidden" />
+          {footer}
+        </footer>
+      )}
       <Chat view={view} />
       <SettingsSheet
         open={settings}

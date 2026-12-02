@@ -48,13 +48,13 @@ export function Landing() {
   };
 
   return (
-    <div className="relative z-10 flex min-h-full flex-col items-center justify-center px-5 py-10">
+    <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-5 pb-10 pt-[max(4.5rem,env(safe-area-inset-top))] sm:py-10">
       <button onClick={() => setSettings(true)} className="glass absolute right-4 top-[max(1rem,env(safe-area-inset-top))] grid h-11 w-11 place-items-center rounded-full" aria-label="Settings">
         <GearIcon size={20} />
       </button>
 
       <header className="mb-10 text-center">
-        <h1 className="font-display text-[clamp(2.6rem,13vw,5.5rem)] font-extrabold leading-none tracking-[0.12em] text-ink" aria-label={TITLE}>
+        <h1 className="whitespace-nowrap font-display text-[clamp(2.1rem,10.5vw,5.5rem)] font-extrabold leading-none tracking-[0.06em] text-ink sm:tracking-[0.12em]" aria-label={TITLE}>
           {TITLE.split('').map((ch, i) => (
             <motion.span
               key={i}
@@ -69,7 +69,7 @@ export function Landing() {
             </motion.span>
           ))}
         </h1>
-        <motion.p className="mt-4 font-display text-sm tracking-[0.3em] text-villager/80 uppercase" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.3, duration: 1 }}>
+        <motion.p className="mt-4 font-display text-[11px] tracking-[0.18em] text-villager/80 uppercase min-[400px]:text-sm sm:tracking-[0.3em]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.3, duration: 1 }}>
           The village sleeps. The Mafia hunts.
         </motion.p>
         {dev && <p className="mt-3 inline-block rounded-full bg-jester/30 px-3 py-1 text-xs font-semibold text-jester">DEV MODE · bots enabled</p>}
