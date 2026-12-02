@@ -1,7 +1,7 @@
-// The selectable background scenes. Pure data so Settings can list them
+// The selectable background scenes (Noir city is the default). Pure data so Settings can list them
 // without pulling in the scene code.
 
-export type BackgroundId = 'village' | 'noir' | 'forest' | 'gothic' | 'smoke';
+export type BackgroundId = 'noir' | 'village' | 'forest' | 'gothic' | 'smoke';
 
 export interface BackgroundInfo {
   id: BackgroundId;
@@ -16,17 +16,6 @@ export interface BackgroundInfo {
 
 export const BACKGROUNDS: BackgroundInfo[] = [
   {
-    id: 'village',
-    name: 'Village',
-    blurb: 'Stars, moon and rooftops',
-    swatch: 'radial-gradient(circle at 78% 32%, #f3e6bd 0 7px, rgb(233 216 166 / 0.25) 8px 14px, transparent 15px), linear-gradient(180deg, #0B0B1A 0%, #1c1c40 64%, #03030a 65%)',
-    skies: {
-      night: 'linear-gradient(180deg, #0B0B1A 0%, #090916 55%, #05050C 100%)',
-      day: 'linear-gradient(180deg, #F4A261 0%, #EE8959 50%, #E76F51 100%)',
-    },
-    themeColor: { night: '#0B0B1A', day: '#F4A261' },
-  },
-  {
     id: 'noir',
     name: 'Noir city',
     blurb: 'Rain, neon and a street lamp',
@@ -36,6 +25,17 @@ export const BACKGROUNDS: BackgroundInfo[] = [
       day: 'linear-gradient(180deg, #ddd2bf 0%, #c9b9a0 55%, #ad9c83 100%)',
     },
     themeColor: { night: '#04070c', day: '#ddd2bf' },
+  },
+  {
+    id: 'village',
+    name: 'Village',
+    blurb: 'Stars, moon and rooftops',
+    swatch: 'radial-gradient(circle at 78% 32%, #f3e6bd 0 7px, rgb(233 216 166 / 0.25) 8px 14px, transparent 15px), linear-gradient(180deg, #0B0B1A 0%, #1c1c40 64%, #03030a 65%)',
+    skies: {
+      night: 'linear-gradient(180deg, #0B0B1A 0%, #090916 55%, #05050C 100%)',
+      day: 'linear-gradient(180deg, #F4A261 0%, #EE8959 50%, #E76F51 100%)',
+    },
+    themeColor: { night: '#0B0B1A', day: '#F4A261' },
   },
   {
     id: 'forest',

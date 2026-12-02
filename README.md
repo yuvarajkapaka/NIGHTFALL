@@ -17,13 +17,13 @@ Noir village at midnight: cinematic transitions, tactile interactions, atmospher
 - **Ghost mode**: the dead see every role and whisper to each other, but can't talk to the living
 - **Cinematics**: GSAP nightfall/sunrise timelines, 3D card flips, particle bursts, tombstones, spotlight verdicts
 - **Five backgrounds**, picked per player in Settings, each with a night and a day look:
+  - **Noir city** (default): rain, neon and a flickering street lamp
   - **Village**: stars, moon, rooftops
-  - **Noir city**: rain, neon and a flickering street lamp
   - **Pine forest**: fireflies and mist
   - **Gothic**: a blood moon, bats and a clock tower
   - **Smoke**: abstract drifting colour
 
-  Add `?bg=noir|forest|gothic|smoke` to a link to open with one, and `&time=day` to preview its daytime look on the landing page.
+  Add `?bg=village|forest|gothic|smoke` to a link to open with one, and `&time=day` to preview its daytime look on the landing page.
 - **Original procedural audio**: every sound is synthesized by a script, with no licensed assets
 - **Accessible**: reduced-motion mode, focus states, ARIA labels, screen-reader phase announcements, 44px+ tap targets
 - **Dev mode** (`?dev=1`): add bots and play a whole game alone in one browser

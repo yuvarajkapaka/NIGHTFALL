@@ -20,9 +20,18 @@ export const usePrefs = create<Prefs>()(
       motion: 'system',
       haptics: true,
       lastName: '',
-      background: 'village',
+      background: 'noir',
       set: (p) => set(p),
     }),
-    { name: 'nightfall:prefs' },
+    {
+      name: 'nightfall:prefs',
+      // v1: Noir city became the default. Devices saved before that had
+      // 'village' stored as the old default, so move them over once.
+      version: 1,
+      migrate: (saved, version) => {
+        const s = saved as Partial<Prefs>;
+        return (version < 1 ? { ...s, background: 'noir' } : s) as Prefs;
+      },
+    },
   ),
 );
