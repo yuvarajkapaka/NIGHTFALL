@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { PHASE_LABEL, ROLE_INFO, type ActionKind, type Phase, type PlayerView } from '@nightfall/shared';
 import { ConnectionBanner, LiveAnnouncer, Toasts } from './components/Overlays';
 import { Atmosphere, type TimeOfDay } from './fx/Atmosphere';
+import { backgroundInfo } from './fx/backgrounds';
 import { Cinematics } from './fx/Cinematics';
 import { setAmbience } from './fx/sound';
 import { useReducedMotion } from './hooks/useReducedMotion';
@@ -17,6 +18,7 @@ import { Lobby } from './screens/Lobby';
 import { Night } from './screens/Night';
 import { RoleReveal } from './screens/RoleReveal';
 import { useGame } from './store/useGame';
+import { usePrefs } from './store/usePrefs';
 
 export function timeOfDay(phase: Phase | null): TimeOfDay {
   switch (phase) {
@@ -51,6 +53,8 @@ function Screen({ view }: { view: PlayerView }) {
   }
 }
 
+const PREVIEW_TIME = ((t) => (t === 'day' || t === 'night' ? t : null))(new URLSearchParams(location.search).get('time'));
+
 /** Action kinds that mean "you have a decision to make right now". */
 const TURN_ACTIONS = new Set<ActionKind>(['KILL', 'SAVE', 'INVESTIGATE', 'VOTE']);
 
@@ -78,8 +82,10 @@ export default function App() {
   const view = useGame((s) => s.view);
   const restoring = useGame((s) => s.restoring);
   const reduced = useReducedMotion();
-  const time = timeOfDay(view?.phase ?? null);
+  // ?time=day previews a background's daytime look on the landing page (demos).
+  const time = !view && PREVIEW_TIME ? PREVIEW_TIME : timeOfDay(view?.phase ?? null);
   const ghost = !!view?.me.isSpectator;
+  const background = usePrefs((s) => s.background);
 
   useWakeLock(!!view);
 
@@ -97,8 +103,9 @@ export default function App() {
     document.documentElement.dataset.time = time === 'day' || (time === 'end' && view?.winner === 'VILLAGE') ? 'day' : 'night';
     document.documentElement.dataset.ghost = String(ghost);
     document.documentElement.dataset.reducedMotion = String(reduced);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', time === 'day' ? '#E76F51' : '#0B0B1A');
-  }, [time, ghost, reduced, view?.winner]);
+    const colors = backgroundInfo(background).themeColor;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', time === 'day' ? colors.day : colors.night);
+  }, [time, ghost, reduced, view?.winner, background]);
 
   // Ambience follows the time of day; silent in menus.
   useEffect(() => {

@@ -54,7 +54,7 @@ export function Landing() {
       </button>
 
       <header className="mb-10 text-center">
-        <h1 className="whitespace-nowrap font-display text-[clamp(2.1rem,10.5vw,5.5rem)] font-extrabold leading-none tracking-[0.06em] text-ink sm:tracking-[0.12em]" aria-label={TITLE}>
+        <h1 className="whitespace-nowrap font-display text-[clamp(2.1rem,10.5vw,5.5rem)] font-extrabold leading-none tracking-[0.06em] text-fg sm:tracking-[0.12em]" aria-label={TITLE}>
           {TITLE.split('').map((ch, i) => (
             <motion.span
               key={i}
@@ -69,7 +69,7 @@ export function Landing() {
             </motion.span>
           ))}
         </h1>
-        <motion.p className="mt-4 font-display text-[11px] tracking-[0.18em] text-villager/80 uppercase min-[400px]:text-sm sm:tracking-[0.3em]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.3, duration: 1 }}>
+        <motion.p className="mt-4 font-display text-[11px] tracking-[0.18em] nf-accent uppercase min-[400px]:text-sm sm:tracking-[0.3em]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.3, duration: 1 }}>
           The village sleeps. The Mafia hunts.
         </motion.p>
         {dev && <p className="mt-3 inline-block rounded-full bg-jester/30 px-3 py-1 text-xs font-semibold text-jester">DEV MODE · bots enabled</p>}
@@ -83,7 +83,7 @@ export function Landing() {
         transition={{ delay: 1.1, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
       >
         <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.2em] text-ink/60">Your name</span>
+          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.2em] text-fg-muted">Your name</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -98,7 +98,7 @@ export function Landing() {
           {mode === 'join' ? (
             <motion.div key="join" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="space-y-3 overflow-hidden">
               <label className="block">
-                <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.2em] text-ink/60">Room code</span>
+                <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.2em] text-fg-muted">Room code</span>
                 <input
                   value={code}
                   onChange={(e) => setCode(cleanCode(e.target.value))}
@@ -114,7 +114,7 @@ export function Landing() {
               <Button type="submit" className="w-full" loading={busy === 'join'}>
                 Enter the village
               </Button>
-              <button type="button" onClick={() => setMode('home')} className="w-full py-2 text-sm text-ink/60 hover:text-ink">
+              <button type="button" onClick={() => setMode('home')} className="w-full py-2 text-sm text-fg-muted hover:text-fg">
                 ← Back
               </button>
             </motion.div>
@@ -139,7 +139,7 @@ export function Landing() {
         </AnimatePresence>
       </motion.form>
 
-      <motion.button onClick={() => setHelp(true)} className="mt-6 text-sm font-medium text-villager/80 underline-offset-4 hover:underline" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }}>
+      <motion.button onClick={() => setHelp(true)} className="mt-6 text-sm font-medium nf-accent underline-offset-4 hover:underline" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }}>
         How to play
       </motion.button>
 

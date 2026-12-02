@@ -16,7 +16,14 @@ Noir village at midnight: cinematic transitions, tactile interactions, atmospher
 - **Role-specific night screens**: Mafia see each other's picks live, the Doctor's shield, the Detective's magnifying-glass sweep and stamp
 - **Ghost mode**: the dead see every role and whisper to each other, but can't talk to the living
 - **Cinematics**: GSAP nightfall/sunrise timelines, 3D card flips, particle bursts, tombstones, spotlight verdicts
-- **Atmosphere**: twinkling stars, a drifting moon, rolling fog, daylight dust, film grain, a village skyline
+- **Five backgrounds**, picked per player in Settings, each with a night and a day look:
+  - **Village**: stars, moon, rooftops
+  - **Noir city**: rain, neon and a flickering street lamp
+  - **Pine forest**: fireflies and mist
+  - **Gothic**: a blood moon, bats and a clock tower
+  - **Smoke**: abstract drifting colour
+
+  Add `?bg=noir|forest|gothic|smoke` to a link to open with one, and `&time=day` to preview its daytime look on the landing page.
 - **Original procedural audio**: every sound is synthesized by a script, with no licensed assets
 - **Accessible**: reduced-motion mode, focus states, ARIA labels, screen-reader phase announcements, 44px+ tap targets
 - **Dev mode** (`?dev=1`): add bots and play a whole game alone in one browser
@@ -207,7 +214,7 @@ client/src/
   store/           zustand game store · persisted prefs
   screens/         Landing · Lobby · RoleReveal · Night · Dawn · Day · GameOver
   components/      PlayerCircle · Avatar · RoleCard · CountdownRing · Chat · GameShell · …
-  fx/              Atmosphere · Cinematics (GSAP) · ParticleBurst · Campfire · Typewriter · sound
+  fx/              Atmosphere · scenes/ (Village · Noir · Forest · Gothic · Smoke) · Cinematics (GSAP) · ParticleBurst · …
 scripts/           gen-sounds.mjs · playtest.mjs
 ```
 </details>

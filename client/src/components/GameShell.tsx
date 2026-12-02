@@ -59,7 +59,7 @@ function TopBar({ view, onSettings }: { view: PlayerView; onSettings: () => void
           {view.roomCode}
         </span>
         {view.me.isSpectator && (
-          <span className="glass flex h-10 items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-[#c8c8f0]" aria-label="You are a ghost">
+          <span className="glass nf-ghost-badge flex h-10 items-center gap-1 rounded-full px-2.5 text-xs font-semibold" aria-label="You are a ghost">
             <GhostIcon size={14} /> <span className="hidden min-[420px]:inline">Ghost</span>
           </span>
         )}

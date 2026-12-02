@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { ROLE_INFO } from '@nightfall/shared';
+import { BACKGROUNDS } from '../fx/backgrounds';
 import { ROLE_ORDER } from '../lib/roles';
 import { usePrefs } from '../store/usePrefs';
 import { Sheet } from './Overlays';
@@ -47,6 +48,27 @@ export function SettingsSheet({ open, onClose, extra }: { open: boolean; onClose
                 {m === 'system' ? 'Auto' : m}
               </button>
             ))}
+          </div>
+        </div>
+        <div className="px-2 pt-4">
+          <span className="mb-2 block font-medium">Background</span>
+          <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3" role="radiogroup" aria-label="Background">
+            {BACKGROUNDS.map((b) => {
+              const on = prefs.background === b.id;
+              return (
+                <button
+                  key={b.id}
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => prefs.set({ background: b.id })}
+                  className={`overflow-hidden rounded-xl border text-left transition ${on ? 'border-villager ring-2 ring-villager/40' : 'border-white/10 hover:border-white/30'}`}
+                >
+                  <span className="block h-14 w-full" style={{ background: b.swatch }} aria-hidden />
+                  <span className={`block px-2.5 pt-1.5 text-sm font-semibold ${on ? 'text-villager' : 'text-ink'}`}>{b.name}</span>
+                  <span className="block px-2.5 pb-2 text-[11px] leading-tight text-ink/55">{b.blurb}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
         {extra && <div className="px-2 pt-5">{extra}</div>}

@@ -154,3 +154,94 @@ button {
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
+
+/* ── Background scene loops (fx/scenes). Off in reduced-motion mode. ── */
+@keyframes nf-drift {
+  from { transform: translateX(-60vw); }
+  to { transform: translateX(110vw); }
+}
+@keyframes nf-fog {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(25%); }
+}
+@keyframes nf-moon-drift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(16px, 10px); }
+}
+@keyframes nf-fly {
+  0% { transform: translate(-12vw, 0); }
+  25% { transform: translate(20vw, -4vh); }
+  50% { transform: translate(52vw, 2vh); }
+  75% { transform: translate(82vw, -3vh); }
+  100% { transform: translate(112vw, 1vh); }
+}
+@keyframes nf-flap {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(-0.45); }
+}
+@keyframes nf-flicker {
+  0%, 41%, 44%, 70%, 73%, 100% { opacity: 1; }
+  42% { opacity: 0.2; }
+  43% { opacity: 0.8; }
+  71% { opacity: 0.35; }
+}
+@keyframes nf-neon {
+  0%, 2.5%, 4.5%, 58%, 61%, 100% { opacity: 1; }
+  2% { opacity: 0.3; }
+  4% { opacity: 0.55; }
+  59% { opacity: 0.15; }
+}
+@keyframes nf-lightning {
+  0%, 90%, 100% { opacity: 0; }
+  91% { opacity: 0.3; }
+  92% { opacity: 0.04; }
+  93.5% { opacity: 0.22; }
+  95.5% { opacity: 0; }
+}
+@keyframes nf-sway {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+@keyframes nf-shimmer {
+  0%, 100% { opacity: 0.5; transform: scaleX(1); }
+  50% { opacity: 0.85; transform: scaleX(1.25); }
+}
+@keyframes nf-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@keyframes nf-smoke-a {
+  0%, 100% { transform: translate(-12%, -6%) scale(1) rotate(0deg); }
+  33% { transform: translate(14%, 8%) scale(1.25) rotate(50deg); }
+  66% { transform: translate(-4%, 18%) scale(0.9) rotate(-25deg); }
+}
+@keyframes nf-smoke-b {
+  0%, 100% { transform: translate(10%, 10%) scale(1.1) rotate(0deg); }
+  40% { transform: translate(-16%, -4%) scale(0.85) rotate(-60deg); }
+  75% { transform: translate(6%, -14%) scale(1.2) rotate(30deg); }
+}
+@keyframes nf-smoke-c {
+  0%, 100% { transform: translate(0, 12%) scale(0.9) rotate(0deg); }
+  50% { transform: translate(-10%, -12%) scale(1.3) rotate(90deg); }
+}
+.nf-drift { animation: nf-drift 90s linear infinite; }
+.nf-fog { animation: nf-fog 90s ease-in-out infinite; will-change: transform; }
+.nf-moon-drift { animation: nf-moon-drift 180s ease-in-out infinite; }
+.nf-fly { animation: nf-fly 20s linear infinite; will-change: transform; }
+.nf-flap, .nf-flap-slow { animation: nf-flap 0.28s ease-in-out infinite; transform-box: fill-box; transform-origin: center 55%; }
+.nf-flap-slow { animation-duration: 0.7s; }
+.nf-flicker { animation: nf-flicker 7s steps(1, end) infinite; }
+.nf-neon { animation: nf-neon 6.5s linear infinite; }
+.nf-lightning { animation: nf-lightning 19s linear infinite; }
+.nf-sway { animation: nf-sway 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+.nf-shimmer { animation: nf-shimmer 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.nf-pulse { animation: nf-pulse 5s ease-in-out infinite; }
+.nf-smoke { will-change: transform; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+[data-reduced-motion='true'] [class*='nf-'] { animation: none !important; }
+[data-reduced-motion='true'] .nf-lightning { opacity: 0; }
+
+/* Gold accent text that turns to a readable muted ink on light (day) skies. */
+.nf-accent { color: rgb(233 216 166 / 0.8); }
+[data-time='day'] .nf-accent { color: var(--fg-muted); }
+.nf-ghost-badge { color: #c8c8f0; }
+[data-time='day'] .nf-ghost-badge { color: #3d3d6e; }
