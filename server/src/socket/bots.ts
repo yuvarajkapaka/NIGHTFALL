@@ -46,6 +46,12 @@ export function botIntent(g: Game, bot: Player, rng: Rng): Intent | null {
       if (rng() < 0.15 || others.length === 0) return { type: 'VOTE', targetId: SKIP };
       return { type: 'VOTE', targetId: pick(others, rng).id };
 
+    case 'DEFENSE':
+      if (!bot.alive) return null;
+      if (bot.id === g.accusedId) return bot.ready ? null : { type: 'DAY_READY' };
+      if (bot.id in g.votes) return null;
+      return others.length ? { type: 'VOTE', targetId: rng() < 0.2 ? SKIP : pick(others, rng).id } : null;
+
     default:
       return null;
   }
@@ -53,6 +59,6 @@ export function botIntent(g: Game, bot: Player, rng: Rng): Intent | null {
 
 /** Bots wait a bit so humans can see things happen. Discussion waits longer. */
 export function botDelayMs(g: Game, rng: Rng): number {
-  const base = g.phase === 'DISCUSSION' ? 6000 : g.phase === 'ROLE_REVEAL' ? 2500 : 1500;
+  const base = g.phase === 'DISCUSSION' || g.phase === 'DEFENSE' ? 6000 : g.phase === 'ROLE_REVEAL' ? 2500 : 1500;
   return base + Math.floor(rng() * 3500);
 }

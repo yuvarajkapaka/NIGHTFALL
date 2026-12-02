@@ -1,4 +1,10 @@
-# Render Blueprint: one web service serves the API, WebSockets and the built client.
+# Render Blueprint.
+#
+# nightfall      Web service: Socket.io game server (also serves the client,
+#                so its own URL works too). Free plan: sleeps when idle.
+# nightfall-web  Static site: the client on Render's CDN. Never sleeps, so the
+#                page opens instantly and shows a "waking up" screen while the
+#                game server spins up. Share this URL with players.
 services:
   - type: web
     name: nightfall
@@ -17,3 +23,21 @@ services:
       # Render terminates TLS at a proxy; read the real client IP for rate limits.
       - key: TRUST_PROXY
         value: "true"
+
+  - type: web
+    name: nightfall-web
+    runtime: static
+    buildCommand: npm ci --include=dev && npm run build -w client
+    staticPublishPath: client/dist
+    autoDeploy: true
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Public URL of the game server above. If you fork this, change it to
+      # your own "nightfall" service URL.
+      - key: VITE_SERVER_URL
+        value: https://nightfall-xonx.onrender.com

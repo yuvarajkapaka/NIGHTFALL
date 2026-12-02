@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef } from 'react';
 import { PHASE_LABEL, ROLE_INFO, type ActionKind, type Phase, type PlayerView } from '@nightfall/shared';
 import { ConnectionBanner, LiveAnnouncer, Toasts } from './components/Overlays';
+import { WakeScreen } from './components/WakeScreen';
 import { Atmosphere, type TimeOfDay } from './fx/Atmosphere';
 import { backgroundInfo } from './fx/backgrounds';
 import { Cinematics } from './fx/Cinematics';
@@ -25,6 +26,7 @@ export function timeOfDay(phase: Phase | null): TimeOfDay {
     case 'NIGHT_RESULTS':
     case 'DISCUSSION':
     case 'VOTING':
+    case 'DEFENSE':
     case 'VOTE_RESULTS':
       return 'day';
     case 'GAME_OVER':
@@ -46,6 +48,7 @@ function Screen({ view }: { view: PlayerView }) {
       return <Dawn view={view} />;
     case 'DISCUSSION':
     case 'VOTING':
+    case 'DEFENSE':
     case 'VOTE_RESULTS':
       return <Day view={view} />;
     case 'GAME_OVER':
@@ -92,7 +95,9 @@ export default function App() {
   // A distinct double buzz when it becomes your turn to act (once per phase),
   // so a phone face-down on the table still tells you to pick it up.
   const buzzedFor = useRef<string | null>(null);
-  const turnKey = view && TURN_ACTIONS.has(view.actionKind) ? `${view.roomCode}-${view.phase}-${view.round}` : null;
+  // During a trial only the accused is buzzed (everyone else has already voted).
+  const myTurn = !!view && (view.phase === 'DEFENSE' ? view.accusedId === view.me.id : TURN_ACTIONS.has(view.actionKind));
+  const turnKey = view && myTurn ? `${view.roomCode}-${view.phase}-${view.round}` : null;
   useEffect(() => {
     if (!turnKey || buzzedFor.current === turnKey) return;
     buzzedFor.current = turnKey;
@@ -145,6 +150,7 @@ export default function App() {
       </div>
       <Toasts />
       <ConnectionBanner />
+      <WakeScreen />
       <LiveAnnouncer message={announcement} />
     </>
   );

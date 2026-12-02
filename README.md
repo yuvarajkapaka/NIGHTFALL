@@ -9,7 +9,9 @@ Noir village at midnight: cinematic transitions, tactile interactions, atmospher
 
 ## Features
 
-- **Real-time rooms** with 4-letter codes (no ambiguous `O/0/I/1/L`), share links and the Web Share API
+- **Real-time rooms** with 4-letter codes (no ambiguous `O/0/I/1/L`), share links, the Web Share API and a **scan-to-join QR code**
+- **Rich link previews**: invite links unfurl in WhatsApp, iMessage and Discord with a title card (`npm run og` regenerates it)
+- **Last words**: the vote leader goes on trial for 20 seconds; only they may speak, and everyone can still change their vote before the verdict
 - **Server-authoritative game engine**: a pure, fully tested finite state machine
 - **Anti-cheat filtered views**: each player receives *only* what they are allowed to know
 - **Reconnection**: refresh or lose signal and you're back in your seat, role and phase intact
@@ -48,6 +50,7 @@ To play with real friends on the same Wi-Fi, open `http://<your-computer-ip>:517
 | `npm start` | Run the production server (serves the client too) |
 | `npm run playtest` | Headless bot game against a running server (`node scripts/playtest.mjs <url>`) |
 | `npm run sounds` | Re-synthesize all sound effects into `client/public/sounds` |
+| `npm run og` | Re-render the link-preview card `client/public/og.jpg` (needs Chrome) |
 
 ## Rules
 
@@ -59,6 +62,7 @@ To play with real friends on the same Wi-Fi, open `http://<your-computer-ip>:517
 
 - **Night**: the Mafia pick a victim (majority of their picks; ties broken at random). The Doctor protects one player (never the same one two nights running). The Detective privately learns whether one player is Mafia.
 - **Day**: the death is announced (or "the Doctor saved someone", with no name). Discussion, then voting: most votes is eliminated and their role revealed; a tie (or "skip" leading) eliminates no one.
+- **Last words** (host can turn it off): if voting has a clear leader, they go on trial for 20s. Only the accused speaks to the living, and they can rest their case early. Votes stay open, and the final tally decides.
 - **Win**: the village wins when all Mafia are dead; the Mafia win at parity (Mafia ≥ everyone else). The **Jester** wins alone if voted out.
 - The win check runs after both night and day, so a night kill can end the game. If a player leaves mid-game, they "flee the village": they die, their role is revealed, and the win check runs.
 
@@ -109,7 +113,9 @@ stateDiagram-v2
     NIGHT_RESULTS --> GAME_OVER: win check
     NIGHT_RESULTS --> DISCUSSION: no winner
     DISCUSSION --> VOTING: all ready / timer
-    VOTING --> VOTE_RESULTS: all voted / timer
+    VOTING --> DEFENSE: clear leader (last words on)
+    VOTING --> VOTE_RESULTS: tie / skip / last words off
+    DEFENSE --> VOTE_RESULTS: accused rests case / timer
     VOTE_RESULTS --> GAME_OVER: Jester voted out, or win check
     VOTE_RESULTS --> NIGHT: no winner
     GAME_OVER --> LOBBY: host plays again (same room & players)
@@ -162,7 +168,7 @@ Limits are keyed by **seat** (room code + player id), not by socket, so reconnec
 npm test
 ```
 
-- `engine/engine.test.ts` (48 tests): role scaling and toggles, the lobby, the phase machine and timers, early phase end, the disconnect grace period, night resolution (Mafia majority, random ties, Doctor saves, the no-repeat rule), Detective rules, vote tallying (ties, skip), every win condition including the Jester, leaving mid-game, play again, and **`viewFor` filtering** (role visibility per viewer, Detective privacy, Mafia picks, chat channels, token leakage).
+- `engine/engine.test.ts` (55 tests): role scaling and toggles, the lobby, the phase machine and timers, early phase end, the disconnect grace period, night resolution (Mafia majority, random ties, Doctor saves, the no-repeat rule), Detective rules, vote tallying (ties, skip), last words (trial, changing votes, who may speak, resting your case), every win condition including the Jester, leaving mid-game, play again, and **`viewFor` filtering** (role visibility per viewer, Detective privacy, Mafia picks, chat channels, token leakage).
 - `socket/server.test.ts`: a real Socket.io server on a random port; create/join/start with five clients, filtered views per client, rejecting a phase-invalid action, disconnect → rejoin with a token, bad tokens refused, bots only in dev rooms.
 - `socket/rateLimit.test.ts`: sliding window, per-key isolation, pruning, proxy-aware client IP.
 - `socket/bots.test.ts`: **plays 300 complete random games** (5–12 players) through the engine and asserts each one terminates with a consistent winner, and that `viewFor` never throws for any seat at any point.
@@ -186,7 +192,14 @@ Theme tokens are CSS variables switched by `data-time="night|day"` on `<html>` a
 
 ## Deployment
 
-**Render** (WebSockets supported on web services): push the repo, then *New → Blueprint* and select `render.yaml`. One service builds the client and serves it from the same Express server as the socket endpoint, so there is no CORS to configure.
+**Render**: push the repo, then *New → Blueprint* and select `render.yaml`. It creates two free services:
+
+- **`nightfall`**: the Socket.io game server, which also serves the client. On the free plan it sleeps when idle.
+- **`nightfall-web`**: the client as a static site on Render's CDN. It never sleeps, so the page opens instantly and shows a *"Waking up the city…"* screen while the game server spins up. **Share this URL.**
+
+  It finds the game server through `VITE_SERVER_URL` in `render.yaml`; change that value if you fork the repo.
+
+Link-preview tags use Render's `RENDER_EXTERNAL_URL` at build time (or `VITE_PUBLIC_URL`).
 
 **Railway**: `railway.json` is included (same build and start commands, health check at `/health`).
 

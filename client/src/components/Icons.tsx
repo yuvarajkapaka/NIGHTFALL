@@ -82,6 +82,14 @@ export const ChatIcon = ({ size, ...p }: P) => (
     <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" />
   </svg>
 );
+export const QrIcon = ({ size, ...p }: P) => (
+  <svg {...base(size, p)}>
+    <rect x="3.5" y="3.5" width="6" height="6" rx="1" />
+    <rect x="14.5" y="3.5" width="6" height="6" rx="1" />
+    <rect x="3.5" y="14.5" width="6" height="6" rx="1" />
+    <path d="M14.5 14.5h2v2h-2zM18.5 18.5h2v2h-2zM14.5 19.5v1M20.5 14.5v1.5M17 17.5h1.5" />
+  </svg>
+);
 export const CopyIcon = ({ size, ...p }: P) => (
   <svg {...base(size, p)}>
     <rect x="9" y="9" width="11" height="11" rx="2" />

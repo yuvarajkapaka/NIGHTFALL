@@ -50,6 +50,16 @@ export function instructionFor(v: PlayerView): Instruction {
         : me.role === 'JESTER'
           ? { title: 'Vote', text: 'You want the votes on you. Steer them your way, but don’t give it away.' }
           : { title: 'Vote', text: 'Tap a player to vote them out, or skip. You can change your vote.' };
+    case 'DEFENSE': {
+      const name = v.players.find((p) => p.id === v.accusedId)?.name ?? 'The accused';
+      if (v.accusedId === me.id)
+        return me.role === 'JESTER'
+          ? { title: 'You’re on trial!', text: 'Perfect. Sound guilty, but not too guilty, and seal the vote.' }
+          : { title: 'You’re on trial!', text: 'Plead your case in the chat. Votes can still change.' };
+      return ghost
+        ? { title: `${name} is on trial`, text: 'Watch the last words.' }
+        : { title: `${name} is on trial`, text: 'Hear their last words. You can still change your vote.' };
+    }
     case 'VOTE_RESULTS':
       return { title: 'The verdict', text: 'The village has decided…' };
     case 'GAME_OVER':

@@ -48,6 +48,9 @@ function actionKindFor(g: Game, me: Player): ActionKind {
       return me.alive && !me.ready ? 'READY' : null;
     case 'VOTING':
       return me.alive ? 'VOTE' : null;
+    case 'DEFENSE':
+      if (!me.alive) return null;
+      return me.id === g.accusedId && !me.ready ? 'READY' : 'VOTE';
     default:
       return null;
   }
@@ -77,7 +80,7 @@ export function viewFor(g: Game, playerId: string, now: number = Date.now()): Pl
   const me = g.players.find((p) => p.id === playerId);
   if (!me) throw new Error(`viewFor: unknown player ${playerId}`);
 
-  const votesPublic = g.phase === 'VOTING' || g.phase === 'VOTE_RESULTS';
+  const votesPublic = g.phase === 'VOTING' || g.phase === 'DEFENSE' || g.phase === 'VOTE_RESULTS';
 
   const players: PublicPlayer[] = g.players.map((p, seat) => ({
     id: p.id,
@@ -89,7 +92,7 @@ export function viewFor(g: Game, playerId: string, now: number = Date.now()): Pl
     alive: p.alive,
     role: (canSeeRole(g, me, p) ? p.role! : 'HIDDEN') as VisibleRole,
     ready: p.ready,
-    hasVoted: g.phase === 'VOTING' && p.id in g.votes,
+    hasVoted: (g.phase === 'VOTING' || g.phase === 'DEFENSE') && p.id in g.votes,
   }));
 
   return {
@@ -111,6 +114,7 @@ export function viewFor(g: Game, playerId: string, now: number = Date.now()): Pl
     },
     players,
     actionKind: actionKindFor(g, me),
+    accusedId: g.accusedId,
     night: nightInfoFor(g, me),
     investigations:
       me.role === 'DETECTIVE'

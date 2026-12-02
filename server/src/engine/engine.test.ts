@@ -284,6 +284,8 @@ describe('win conditions', () => {
   it('voting out the mafia ends the game for the village', () => {
     let g = advance(advance(advance(nightWith(STD), ctxAt(0)), ctxAt(0)), ctxAt(0)); // VOTING
     for (const id of ['p1', 'p2', 'p3', 'p4', 'p5']) g = act(g, id, { type: 'VOTE', targetId: 'p0' });
+    g = advance(g, ctxAt(0)); // last words
+    expect(g.phase).toBe('DEFENSE');
     g = advance(g, ctxAt(0));
     expect(g.voteResult?.eliminatedId).toBe('p0');
     g = advance(g, ctxAt(0));
@@ -297,7 +299,7 @@ describe('win conditions', () => {
     const roles: Role[] = ['MAFIA', 'MAFIA', 'MAFIA', 'DOCTOR', 'DETECTIVE', 'JESTER', 'VILLAGER', 'VILLAGER', 'VILLAGER', 'VILLAGER'];
     let g = advance(advance(advance(nightWith(roles), ctxAt(0)), ctxAt(0)), ctxAt(0));
     for (const id of ['p0', 'p1', 'p2', 'p3']) g = act(g, id, { type: 'VOTE', targetId: 'p5' });
-    g = advance(advance(g, ctxAt(0)), ctxAt(0));
+    g = advance(advance(advance(g, ctxAt(0)), ctxAt(0)), ctxAt(0)); // last words → verdict → game over
     expect(g.winner).toBe('JESTER');
     expect(g.winnerIds).toEqual(['p5']);
   });
@@ -332,6 +334,82 @@ describe('win conditions', () => {
     expect(g.chat).toHaveLength(0);
     g = act(g, g.hostId, { type: 'CHAT', text: 'again!' });
     expect(g.chat[0].seq).toBeGreaterThan(before);
+  });
+});
+
+describe('last words (defense)', () => {
+  /** VOTING with p3 the clear leader (3 votes vs 1). */
+  function accuse(): Game {
+    let g = advance(advance(advance(nightWith(STD), ctxAt(0)), ctxAt(0)), ctxAt(0));
+    for (const id of ['p0', 'p1', 'p2']) g = act(g, id, { type: 'VOTE', targetId: 'p3' });
+    g = act(g, 'p3', { type: 'VOTE', targetId: 'p0' });
+    return advance(g, ctxAt(0));
+  }
+
+  it('puts the vote leader on trial before the verdict, keeping the votes', () => {
+    const g = accuse();
+    expect(g.phase).toBe('DEFENSE');
+    expect(g.accusedId).toBe('p3');
+    expect(g.votes.p0).toBe('p3');
+    expect(g.players.find((p) => p.id === 'p3')!.alive).toBe(true);
+    expect(viewFor(g, 'p5', 0).accusedId).toBe('p3');
+    expect(viewFor(g, 'p5', 0).votes.p0).toBe('p3'); // votes stay public during the trial
+    expect(g.chat.at(-1)?.text).toMatch(/on trial/);
+  });
+
+  it('votes can still change, and the final tally decides', () => {
+    let g = accuse();
+    g = act(g, 'p1', { type: 'VOTE', targetId: 'p0' });
+    g = act(g, 'p2', { type: 'VOTE', targetId: 'p0' }); // now p0 has 3, p3 has 1
+    g = advance(g, ctxAt(0));
+    expect(g.phase).toBe('VOTE_RESULTS');
+    expect(g.voteResult?.eliminatedId).toBe('p0');
+    expect(g.accusedId).toBe('p3'); // kept for the verdict screen
+  });
+
+  it('a defense that splits the vote saves the accused', () => {
+    let g = accuse();
+    g = act(g, 'p1', { type: 'VOTE', targetId: SKIP });
+    g = act(g, 'p2', { type: 'VOTE', targetId: SKIP }); // p3: 1, skip: 2, p0: 1
+    g = advance(g, ctxAt(0));
+    expect(g.voteResult?.eliminatedId).toBeNull();
+  });
+
+  it('only the accused speaks to the living; ghosts can still whisper', () => {
+    let g = accuse();
+    expect(applyIntent(g, 'p4', { type: 'CHAT', text: 'guilty!' }, ctxAt(0)).ok).toBe(false);
+    g = act(g, 'p3', { type: 'CHAT', text: 'I am innocent!' });
+    expect(g.chat.at(-1)).toMatchObject({ channel: 'DAY', fromId: 'p3' });
+    g.players[5].alive = false;
+    g = act(g, 'p5', { type: 'CHAT', text: 'boo' });
+    expect(g.chat.at(-1)?.channel).toBe('DEAD');
+  });
+
+  it('the accused can rest their case to end it early; nobody else can', () => {
+    let g = accuse();
+    expect(applyIntent(g, 'p4', { type: 'DAY_READY' }, ctxAt(1000)).ok).toBe(false);
+    expect(viewFor(g, 'p3', 0).actionKind).toBe('READY');
+    expect(viewFor(g, 'p4', 0).actionKind).toBe('VOTE');
+    g = act(g, 'p3', { type: 'DAY_READY' }, 1000);
+    expect(g.phaseEndsAt).toBe(1000 + EARLY_END_GRACE_MS);
+  });
+
+  it('is skipped on a tie, and when the host turns it off', () => {
+    let g = advance(advance(advance(nightWith(STD), ctxAt(0)), ctxAt(0)), ctxAt(0));
+    g = act(g, 'p0', { type: 'VOTE', targetId: 'p3' });
+    g = act(g, 'p1', { type: 'VOTE', targetId: 'p4' });
+    expect(advance(g, ctxAt(0)).phase).toBe('VOTE_RESULTS');
+
+    let off = act(lobby(6), 'p0', { type: 'UPDATE_SETTINGS', settings: { enableLastWords: false } });
+    expect(off.settings.enableLastWords).toBe(false);
+    off = act(off, 'p0', { type: 'START' });
+    off = structuredClone(off);
+    off.players.forEach((p, i) => (p.role = STD[i]));
+    off = advance(advance(advance(advance(off, ctxAt(0)), ctxAt(0)), ctxAt(0)), ctxAt(0)); // → VOTING
+    for (const id of ['p0', 'p1', 'p2']) off = act(off, id, { type: 'VOTE', targetId: 'p3' });
+    off = advance(off, ctxAt(0));
+    expect(off.phase).toBe('VOTE_RESULTS');
+    expect(off.voteResult?.eliminatedId).toBe('p3');
   });
 });
 

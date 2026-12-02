@@ -17,6 +17,8 @@ export function phaseTotalSeconds(v: PlayerView): number {
       return v.settings.discussionSeconds;
     case 'VOTING':
       return v.settings.votingSeconds;
+    case 'DEFENSE':
+      return PHASE_SECONDS.DEFENSE;
     case 'VOTE_RESULTS':
       return PHASE_SECONDS.VOTE_RESULTS;
     default:

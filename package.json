@@ -15,7 +15,8 @@
     "test": "npm run test -w server",
     "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w client",
     "sounds": "node scripts/gen-sounds.mjs",
-    "playtest": "node scripts/playtest.mjs"
+    "playtest": "node scripts/playtest.mjs",
+    "og": "node scripts/gen-og.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",

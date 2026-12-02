@@ -7,7 +7,10 @@ import { clearSession, isDevMode, loadSession, saveSession, setRoomInUrl } from 
 
 type ClientSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
-export const socket: ClientSocket = io(import.meta.env.VITE_SERVER_URL ?? undefined, {
+/** Game server origin when the page is hosted separately (e.g. a static CDN). */
+const SERVER_URL = ((u?: string) => (u && !/^https?:\/\//.test(u) ? `https://${u}` : u || undefined))(import.meta.env.VITE_SERVER_URL);
+
+export const socket: ClientSocket = io(SERVER_URL, {
   transports: ['websocket', 'polling'],
   reconnectionDelay: 500,
   reconnectionDelayMax: 3000,

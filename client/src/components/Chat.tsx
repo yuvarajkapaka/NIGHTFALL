@@ -16,6 +16,8 @@ const CHANNEL: Record<ChatChannel, { label: string; color: string }> = {
 function myChannel(v: PlayerView): { channel: ChatChannel | null; hint: string } {
   if (v.phase === 'LOBBY' || v.phase === 'GAME_OVER') return { channel: 'DAY', hint: 'Talk to everyone' };
   if (!v.me.alive) return { channel: 'DEAD', hint: 'Only ghosts can hear you' };
+  if (v.phase === 'DEFENSE' && v.accusedId !== v.me.id) return { channel: null, hint: 'Silence. The accused is speaking.' };
+  if (v.phase === 'DEFENSE') return { channel: 'DAY', hint: 'Plead your case to the village' };
   if (v.phase === 'NIGHT') return v.me.role === 'MAFIA' ? { channel: 'MAFIA', hint: 'Whisper to your partners' } : { channel: null, hint: 'The village sleeps…' };
   return { channel: 'DAY', hint: 'Talk to the village' };
 }
@@ -38,6 +40,12 @@ export function Chat({ view }: { view: PlayerView }) {
     markSeen(lastSeq);
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' });
   }, [open, lastSeq, markSeen]);
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener('nf:open-chat', onOpen);
+    return () => window.removeEventListener('nf:open-chat', onOpen);
+  }, []);
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
@@ -119,7 +127,7 @@ export function Chat({ view }: { view: PlayerView }) {
                 onChange={(e) => setText(e.target.value)}
                 disabled={!channel}
                 maxLength={MAX_CHAT_LENGTH}
-                placeholder={channel ? `Message ${CHANNEL[channel].label.toLowerCase()}…` : 'Shh… the village sleeps'}
+                placeholder={channel ? `Message ${CHANNEL[channel].label.toLowerCase()}…` : view.phase === 'DEFENSE' ? 'Silence in court…' : 'Shh… the village sleeps'}
                 aria-label="Message"
                 className="min-h-12 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 text-base text-ink placeholder:text-ink/35 focus:border-villager/60 focus:outline-none disabled:opacity-50"
               />

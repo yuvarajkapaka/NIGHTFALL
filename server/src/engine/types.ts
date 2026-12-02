@@ -53,6 +53,8 @@ export interface Game {
   investigations: (Investigation & { detectiveId: string })[];
   nightResult: NightResult | null;
   votes: Record<string, VoteTarget>;
+  /** The vote leader on trial during DEFENSE (kept through VOTE_RESULTS). */
+  accusedId: string | null;
   voteResult: VoteResult | null;
   winner: Winner | null;
   winnerIds: string[];

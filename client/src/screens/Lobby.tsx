@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { MAX_PLAYERS, MIN_PLAYERS, ROOM_CODE_ALPHABET, SETTINGS_LIMITS, type PlayerView, type RoomSettings } from '@nightfall/shared';
 import { Button } from '../components/Button';
 import { GameShell } from '../components/GameShell';
-import { BotIcon, CopyIcon, ShareIcon } from '../components/Icons';
+import { BotIcon, CopyIcon, QrIcon, ShareIcon } from '../components/Icons';
 import { PlayerCircle } from '../components/PlayerCircle';
+import { QrSheet } from '../components/QrSheet';
 import { Campfire } from '../fx/Campfire';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { play } from '../fx/sound';
@@ -111,6 +112,7 @@ function HostSettings({ view }: { view: PlayerView }) {
           <RoleToggle label="Doctor" color="#2EC4B6" on={s.enableDoctor} onChange={(v) => update({ enableDoctor: v })} disabled={!host} />
           <RoleToggle label="Detective" color="#4CC9F0" on={s.enableDetective} onChange={(v) => update({ enableDetective: v })} disabled={!host} />
           <RoleToggle label="Jester" color="#9D4EDD" on={s.enableJester} onChange={(v) => update({ enableJester: v })} disabled={!host} note="10+" />
+          <RoleToggle label="Last words" color="#F4A261" on={s.enableLastWords} onChange={(v) => update({ enableLastWords: v })} disabled={!host} />
         </div>
       </div>
     </details>
@@ -120,6 +122,7 @@ function HostSettings({ view }: { view: PlayerView }) {
 export function Lobby({ view }: { view: PlayerView }) {
   const push = useGame((s) => s.pushToast);
   const [starting, setStarting] = useState(false);
+  const [qr, setQr] = useState(false);
   const n = view.players.length;
   const enough = n >= MIN_PLAYERS;
   // Soft whoosh as each new player flies into the circle.
@@ -191,7 +194,11 @@ export function Lobby({ view }: { view: PlayerView }) {
             <Button variant="ghost" size="md" onClick={share} aria-label="Share invite">
               <ShareIcon size={16} /> Share
             </Button>
+            <Button variant="ghost" size="md" onClick={() => setQr(true)} aria-label="Show QR code to join">
+              <QrIcon size={16} /> QR
+            </Button>
           </div>
+          <QrSheet open={qr} onClose={() => setQr(false)} link={link} code={view.roomCode} />
         </div>
         <PlayerCircle
           players={view.players}

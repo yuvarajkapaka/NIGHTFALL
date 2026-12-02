@@ -15,6 +15,8 @@ export type Phase =
   | 'NIGHT_RESULTS'
   | 'DISCUSSION'
   | 'VOTING'
+  /** "Last words": the vote leader is on trial; votes can still change. */
+  | 'DEFENSE'
   | 'VOTE_RESULTS'
   | 'GAME_OVER';
 
@@ -36,6 +38,8 @@ export interface RoomSettings {
   enableDoctor: boolean;
   enableDetective: boolean;
   enableJester: boolean;
+  /** The vote leader gets a short defense before the verdict. */
+  enableLastWords: boolean;
 }
 
 export interface PublicPlayer {
@@ -130,6 +134,8 @@ export interface PlayerView {
   };
   players: PublicPlayer[];
   actionKind: ActionKind;
+  /** Who is on trial during DEFENSE (and its verdict); otherwise null. */
+  accusedId: string | null;
   night: NightInfo | null;
   /** Detective only. */
   investigations: Investigation[];

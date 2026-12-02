@@ -62,7 +62,38 @@ function Discussion({ view }: { view: PlayerView }) {
   );
 }
 
+/** Open the chat panel from anywhere (the Chat component listens). */
+export const openChat = () => window.dispatchEvent(new Event('nf:open-chat'));
+
+/** The accused's words during their defense, shown big so nobody needs the chat open. */
+function Plea({ view }: { view: PlayerView }) {
+  const accused = view.players.find((p) => p.id === view.accusedId);
+  // Everything after the narrator's "… is on trial" line.
+  const start = [...view.chat].reverse().find((m) => m.channel === 'SYSTEM' && /on trial/.test(m.text))?.seq ?? Infinity;
+  const plea = [...view.chat].reverse().find((m) => m.seq > start && m.fromId === view.accusedId && m.channel === 'DAY');
+  if (!accused) return null;
+  const mine = accused.id === view.me.id;
+  return (
+    <div className="mx-auto mb-1 min-h-14 w-full max-w-sm px-2 text-center" aria-live="polite">
+      <AnimatePresence mode="wait">
+        <motion.p
+          key={plea?.id ?? 'silent'}
+          initial={{ opacity: 0, y: 8, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6 }}
+          className={plea ? 'font-display text-lg font-bold leading-snug text-fg' : 'text-sm italic text-fg-muted'}
+        >
+          {plea ? `“${plea.text}”` : mine ? 'Everyone is listening…' : `${accused.name} hasn’t said a word yet…`}
+        </motion.p>
+      </AnimatePresence>
+    </div>
+  );
+}
+
 function Voting({ view }: { view: PlayerView }) {
+  const defense = view.phase === 'DEFENSE';
+  const accused = defense && view.accusedId === view.me.id;
+  const me = view.players.find((p) => p.id === view.me.id);
   const [optimistic, setOptimistic] = useState<VoteTarget | null | undefined>(undefined);
   const serverVote = view.votes[view.me.id] ?? null;
   useEffect(() => setOptimistic(undefined), [serverVote]);
@@ -102,7 +133,16 @@ function Voting({ view }: { view: PlayerView }) {
     <GameShell
       view={view}
       footer={
-        view.me.alive ? (
+        accused ? (
+          <div className="grid gap-2">
+            <Button variant="primary" onClick={openChat}>
+              Plead in chat
+            </Button>
+            <Button variant="ghost" size="md" disabled={me?.ready} onClick={() => void attempt(api.dayReady())}>
+              {me?.ready ? 'Case rested…' : 'I rest my case'}
+            </Button>
+          </div>
+        ) : view.me.alive ? (
           <div className="grid gap-2">
             <div className="glass flex min-h-12 items-center justify-center rounded-2xl px-4 text-sm" role="status">
               {myVote === null ? (
@@ -122,10 +162,11 @@ function Voting({ view }: { view: PlayerView }) {
         ) : undefined
       }
     >
+      {defense && <Plea view={view} />}
       <PlayerCircle
         players={view.players}
         meId={view.me.id}
-        label="Vote to eliminate"
+        label={defense ? 'On trial' : 'Vote to eliminate'}
         canSelect={view.me.alive ? (p: PublicPlayer) => p.alive && p.id !== view.me.id : undefined}
         onSelect={view.me.alive ? (p) => void cast(p.id) : undefined}
         selectedId={myVote && myVote !== SKIP ? myVote : null}
@@ -133,8 +174,8 @@ function Voting({ view }: { view: PlayerView }) {
         accent="#D62839"
         votes={votes}
         voteCounts={counts}
-        spotlightId={lead}
-        center={<CountdownRing endsAt={view.phaseEndsAt} total={phaseTotalSeconds(view)} size={120} heartbeat label="vote" />}
+        spotlightId={defense ? view.accusedId : lead}
+        center={<CountdownRing endsAt={view.phaseEndsAt} total={phaseTotalSeconds(view)} size={defense ? 104 : 120} heartbeat label={defense ? 'trial' : 'vote'} />}
       />
     </GameShell>
   );
@@ -213,6 +254,6 @@ function Verdict({ view }: { view: PlayerView }) {
 
 export function Day({ view }: { view: PlayerView }) {
   if (view.phase === 'DISCUSSION') return <Discussion view={view} />;
-  if (view.phase === 'VOTING') return <Voting view={view} />;
+  if (view.phase === 'VOTING' || view.phase === 'DEFENSE') return <Voting view={view} />;
   return <Verdict view={view} />;
 }

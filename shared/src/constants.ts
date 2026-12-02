@@ -14,6 +14,7 @@ export const PHASE_SECONDS = {
   ROLE_REVEAL: 25,
   NIGHT_RESULTS: 9,
   VOTE_RESULTS: 10,
+  DEFENSE: 20,
 } as const;
 
 export const DEFAULT_SETTINGS: RoomSettings = {
@@ -23,6 +24,7 @@ export const DEFAULT_SETTINGS: RoomSettings = {
   enableDoctor: true,
   enableDetective: true,
   enableJester: true,
+  enableLastWords: true,
 };
 
 export const SETTINGS_LIMITS = {
@@ -76,6 +78,7 @@ export const PHASE_LABEL: Record<Phase, string> = {
   NIGHT_RESULTS: 'Dawn',
   DISCUSSION: 'Discussion',
   VOTING: 'Voting',
+  DEFENSE: 'Last Words',
   VOTE_RESULTS: 'Verdict',
   GAME_OVER: 'Game Over',
 };

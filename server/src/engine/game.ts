@@ -97,6 +97,7 @@ export function createGame(code: string, host: NewPlayer, ctx: Ctx, opts: { dev?
     investigations: [],
     nightResult: null,
     votes: {},
+    accusedId: null,
     voteResult: null,
     winner: null,
     winnerIds: [],
@@ -201,6 +202,8 @@ function phaseSeconds(g: Game, phase: Phase): number | null {
       return g.settings.discussionSeconds;
     case 'VOTING':
       return g.settings.votingSeconds;
+    case 'DEFENSE':
+      return PHASE_SECONDS.DEFENSE;
     case 'VOTE_RESULTS':
       return PHASE_SECONDS.VOTE_RESULTS;
     default:
@@ -213,6 +216,7 @@ function enterPhase(g: Game, phase: Phase, ctx: Ctx): void {
   const secs = phaseSeconds(g, phase);
   g.phaseEndsAt = secs === null ? null : ctx.now + secs * 1000;
   for (const p of g.players) p.ready = false;
+  if (phase !== 'DEFENSE' && phase !== 'VOTE_RESULTS') g.accusedId = null;
 
   if (phase === 'NIGHT') {
     g.round += 1;
@@ -290,7 +294,8 @@ function advanceDraft(g: Game, ctx: Ctx): void {
     case 'DISCUSSION':
       return enterPhase(g, 'VOTING', ctx);
 
-    case 'VOTING': {
+    case 'VOTING':
+    case 'DEFENSE': {
       // Only count votes from, and for, players still alive.
       const valid: Record<string, VoteTarget> = {};
       for (const [voter, target] of Object.entries(g.votes)) {
@@ -299,6 +304,12 @@ function advanceDraft(g: Game, ctx: Ctx): void {
         valid[voter] = target;
       }
       const outcome = tallyVotes(valid);
+      // A clear leader first gets their last words; votes stay open meanwhile.
+      if (g.phase === 'VOTING' && g.settings.enableLastWords && outcome.eliminatedId) {
+        g.accusedId = outcome.eliminatedId;
+        addChatDraft(g, 'SYSTEM', null, `${playerById(g, outcome.eliminatedId)!.name} is on trial. Last words…`, ctx);
+        return enterPhase(g, 'DEFENSE', ctx);
+      }
       if (outcome.eliminatedId) kill(g, outcome.eliminatedId);
       g.voteResult = { round: g.round, ...outcome };
       const record = g.history.find((r) => r.round === g.round);
@@ -371,6 +382,11 @@ export function phaseComplete(g: Game, now: number): boolean {
       return present(livingPlayers(g)).every((p) => p.ready);
     case 'VOTING':
       return present(livingPlayers(g)).every((p) => p.id in g.votes);
+    case 'DEFENSE': {
+      // Ends when the accused rests their case (or is gone).
+      const a = playerById(g, g.accusedId);
+      return !a || !a.alive || a.left || !isPresent(a, now) || a.ready;
+    }
     default:
       return false;
   }
@@ -403,6 +419,7 @@ function chatChannelFor(g: Game, me: Player): ChatChannel | string {
   if (g.phase === 'LOBBY' || g.phase === 'GAME_OVER') return 'DAY';
   if (!me.alive) return 'DEAD';
   if (g.phase === 'NIGHT') return me.role === 'MAFIA' ? 'MAFIA' : 'The village sleeps. Only the Mafia whisper at night.';
+  if (g.phase === 'DEFENSE' && me.id !== g.accusedId) return 'Silence. Let the accused speak.';
   return 'DAY';
 }
 
@@ -430,6 +447,7 @@ const handlers: { [T in Intent['type']]: Handler<T> } = {
       enableDoctor: typeof settings.enableDoctor === 'boolean' ? settings.enableDoctor : s.enableDoctor,
       enableDetective: typeof settings.enableDetective === 'boolean' ? settings.enableDetective : s.enableDetective,
       enableJester: typeof settings.enableJester === 'boolean' ? settings.enableJester : s.enableJester,
+      enableLastWords: typeof settings.enableLastWords === 'boolean' ? settings.enableLastWords : s.enableLastWords,
     };
     g.settings = next;
   },
@@ -477,6 +495,7 @@ const handlers: { [T in Intent['type']]: Handler<T> } = {
       investigations: [],
       nightResult: null,
       votes: {},
+      accusedId: null,
       voteResult: null,
       winner: null,
       winnerIds: [],
@@ -524,13 +543,18 @@ const handlers: { [T in Intent['type']]: Handler<T> } = {
   },
 
   DAY_READY(g, me) {
+    if (g.phase === 'DEFENSE') {
+      if (me.id !== g.accusedId) return 'Only the accused can rest their case.';
+      me.ready = true;
+      return;
+    }
     if (g.phase !== 'DISCUSSION') return 'Not the time for that.';
     if (!me.alive) return 'The dead cannot vote.';
     me.ready = true;
   },
 
   VOTE(g, me, { targetId }) {
-    if (g.phase !== 'VOTING') return 'Voting is not open.';
+    if (g.phase !== 'VOTING' && g.phase !== 'DEFENSE') return 'Voting is not open.';
     if (!me.alive) return 'The dead cannot vote.';
     if (targetId === null) {
       delete g.votes[me.id];
